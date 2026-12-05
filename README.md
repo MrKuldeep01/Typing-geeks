@@ -2,6 +2,8 @@
 
 # TypeGeek — AI typing practice
 
+**Live:** https://typegeek.netlify.app/
+
 Pick a topic, the AI writes a passage, you type it against the clock and get speed and accuracy scores.
 
 ## Run
