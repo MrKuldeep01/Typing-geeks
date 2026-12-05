@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+
+/* Theme colours are CSS variables so one set of utility classes serves both themes. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-subtle: var(--subtle);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-error: var(--error);
+  --color-success: var(--success);
+}
+
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --animate-blink: blink 1s step-end infinite;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes shimmer {
+    50% {
+      opacity: 0.45;
+    }
+  }
+}
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e1015;
+  --surface: #161921;
+  --border: #252a35;
+  --fg: #e7e9ef;
+  --subtle: #9aa2b1;
+  --muted: #4b5262;
+  --accent: #818cf8;
+  --accent-fg: #0e1015;
+  --error: #f87171;
+  --success: #34d399;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f7f9;
+  --surface: #ffffff;
+  --border: #e3e5ea;
+  --fg: #171a21;
+  --subtle: #5d6575;
+  --muted: #a9afbb;
+  --accent: #4f46e5;
+  --accent-fg: #ffffff;
+  --error: #dc2626;
+  --success: #059669;
+}
+
+body {
+  @apply bg-bg text-fg font-sans antialiased;
+  transition: background-color 0.2s, color 0.2s;
+}
