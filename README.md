@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/banner.png" alt="TypeGeek - Practice, Improve, Type Smarter" width="600" /></p>
+<p align="center"><img src="assets/brand/logo-wordmark.webp" alt="TypeGeek - Practice, Improve, Type Smarter" width="600" /></p>
 
 # TypeGeek — AI typing practice
 
