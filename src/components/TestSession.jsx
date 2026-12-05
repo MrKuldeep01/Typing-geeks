@@ -49,7 +49,7 @@ export default function TestSession({ passage, history, onComplete, onNewText, o
   }, [retry, onNewTopic])
 
   return (
-    <div className="space-y-10">
+    <div className="animate-fade-in space-y-10">
       <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center gap-2 text-xs text-subtle">
         <span className="rounded-full bg-accent/15 px-3 py-1 font-medium text-accent">{passage.topic}</span>
         <span className="rounded-full border border-border px-3 py-1">{describeTarget(passage)}</span>

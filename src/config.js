@@ -3,8 +3,8 @@
 export const APP_NAME = 'TypeGeek'
 
 export const MODES = [
-  { value: 'time', label: 'Against the clock', description: 'Type as much as you can before the timer runs out.' },
-  { value: 'words', label: 'Fixed length', description: 'Finish a passage of a set length at your own pace.' },
+  { value: 'time', label: 'Timed', description: 'Type as much as you can before the timer runs out.' },
+  { value: 'words', label: 'Word count', description: 'Finish a passage of a set length at your own pace.' },
 ]
 
 export const formatDuration = (seconds) => (seconds < 60 ? `${seconds} sec` : `${seconds / 60} min`)
@@ -34,8 +34,6 @@ export const DIFFICULTIES = [
   },
 ]
 
-export const TOPIC_SUGGESTIONS = ['Space exploration', 'Cricket', 'Indian history', 'Ocean life', 'Healthy habits']
-
 export const TOPIC_MAX_LENGTH = 80
 
 // max covers a 10 min test at TIME_MODE_WORDS_PER_MINUTE.
@@ -48,6 +46,7 @@ export const HISTORY_LIMIT = 50
 
 export const DEFAULT_SETTINGS = {
   topic: '',
+  category: null,
   mode: 'time',
   duration: 60,
   words: 100,

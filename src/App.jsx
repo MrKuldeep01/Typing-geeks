@@ -6,7 +6,7 @@ import TestSession from './components/TestSession.jsx'
 import { DEFAULT_SETTINGS, HISTORY_LIMIT, STORAGE_KEYS } from './config.js'
 import { usePersistentState } from './hooks/usePersistentState.js'
 import { useTheme } from './hooks/useTheme.js'
-import { getPassage } from './lib/passageService.js'
+import { findCategory, getPassage } from './lib/passageService.js'
 
 const FALLBACK_NOTICE =
   'Our AI writer is not responding at the moment, so we have prepared a practice passage for you. Your speed and accuracy will be measured as usual.'
@@ -14,7 +14,11 @@ const FALLBACK_NOTICE =
 const RATE_LIMIT_NOTICE =
   'You have requested several passages in a short time, so we have prepared a practice passage for you. New AI passages will be available again in a minute.'
 
-const toTestConfig = ({ topic, mode, duration, words, difficulty }) => ({ topic, mode, duration, words, difficulty })
+// A picked category wins over the AI topic; old saved settings have no category.
+const toTestConfig = ({ topic, category, mode, duration, words, difficulty }) => {
+  const picked = findCategory(category)?.value ?? null
+  return { topic: picked ? '' : topic, category: picked, mode, duration, words, difficulty }
+}
 
 export default function App() {
   const [settings, setSettings] = usePersistentState(STORAGE_KEYS.settings, DEFAULT_SETTINGS)
@@ -25,14 +29,15 @@ export default function App() {
   const [notice, setNotice] = useState('')
   useTheme(settings.theme)
 
-  const generate = async (source) => {
+  const generate = async (source, previousText) => {
     const config = toTestConfig(source)
+    const label = findCategory(config.category)?.label
     setSettings((current) => ({ ...current, ...config }))
-    setLoadingTopic(config.topic)
+    if (!label) setLoadingTopic(config.topic) // library passages are instant
     setNotice('')
 
-    const { text, createdAt, source: origin, error, rateLimited } = await getPassage(config)
-    setPassage({ ...config, text, createdAt })
+    const { text, createdAt, source: origin, error, rateLimited } = await getPassage(config, previousText)
+    setPassage({ ...config, topic: label ?? config.topic, text, createdAt })
     if (origin === 'fallback') console.warn('AI passage failed, using built-in text:', error)
     setNotice(origin !== 'fallback' ? '' : rateLimited ? RATE_LIMIT_NOTICE : FALLBACK_NOTICE)
     setLoadingTopic(null)
@@ -63,7 +68,7 @@ export default function App() {
         passage={passage}
         history={history}
         onComplete={saveResult}
-        onNewText={() => generate(passage)}
+        onNewText={() => generate(passage, passage.text)}
         onNewTopic={openSetup}
       />
     )

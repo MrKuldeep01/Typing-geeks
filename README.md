@@ -14,7 +14,7 @@ npm install
 npm run dev               # http://localhost:5173
 ```
 
-Without a key the app still works using built-in passages, and shows a notice.
+Without a key the app still works using the built-in passage library, and shows a notice.
 
 | Script | What it does |
 |---|---|
@@ -27,6 +27,7 @@ Without a key the app still works using built-in passages, and shows a notice.
 
 - The browser calls `POST /api/generate`. The Vite server plugin (`server/apiPlugin.js`) adds the key and calls Gemini, so the key is never sent to the browser.
 - `/api/generate` is rate limited in memory per client IP (`server/rateLimit.js`): `RATE_LIMIT_PER_MINUTE` calls per minute, default 10. Counts reset when the server restarts.
+- Or pick a category instead of a topic: 18 ready-made passages in 6 categories (`src/data/passages.js`), one per difficulty. Long tests continue into other categories before repeating; the same library is the AI fallback.
 - AI text is normalised (`src/lib/textCleanup.js`) so every character can be typed, then trimmed to the word count.
 - Each test is a pure state machine (`src/lib/typingEngine.js`): the timer starts on the first keystroke, pauses on blur, and ends at the time limit or at the last character.
 - WPM = correct chars / 5 per minute. Accuracy counts every wrong keystroke, even ones fixed later.

@@ -19,6 +19,7 @@
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --animate-blink: blink 1s step-end infinite;
   --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.25s ease-out;
 
   @keyframes blink {
     50% {
@@ -29,6 +30,18 @@
     50% {
       opacity: 0.45;
     }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in {
+    animation: none;
   }
 }
 
