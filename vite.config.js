@@ -11,7 +11,11 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      apiPlugin({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL || 'gemini-flash-lite-latest' }),
+      apiPlugin({
+        apiKey: env.GEMINI_API_KEY,
+        model: env.GEMINI_MODEL || 'gemini-flash-lite-latest',
+        rateLimit: { limit: Number(env.RATE_LIMIT_PER_MINUTE) || 10 },
+      }),
     ],
   }
 })

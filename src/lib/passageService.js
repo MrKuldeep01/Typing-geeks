@@ -14,7 +14,7 @@ async function requestAiPassage(body) {
     body: JSON.stringify(body),
   })
   const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`)
+  if (!response.ok) throw Object.assign(new Error(data.error || `Request failed (${response.status})`), { status: response.status })
   return data.text
 }
 
@@ -37,6 +37,6 @@ export async function getPassage({ topic, mode, duration, words, difficulty }) {
     const text = await requestAiPassage({ topic, wordCount, difficulty })
     return { text: cleanText(text, wordCount), createdAt: Date.now(), source: 'ai' }
   } catch (error) {
-    return { text: cleanText(buildFallbackText(wordCount), wordCount), createdAt: Date.now(), source: 'fallback', error: error.message }
+    return { text: cleanText(buildFallbackText(wordCount), wordCount), createdAt: Date.now(), source: 'fallback', error: error.message, rateLimited: error.status === 429 }
   }
 }

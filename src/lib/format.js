@@ -1,5 +1,7 @@
+import { formatDuration } from '../config.js'
+
 export function describeTarget({ mode, duration, words }) {
-  return mode === 'time' ? `${duration}s` : `${words} words`
+  return mode === 'time' ? formatDuration(duration) : `${words} words`
 }
 
 export function formatClock(ms) {

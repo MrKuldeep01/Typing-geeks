@@ -1,8 +1,10 @@
 // Segmented control used for every single-choice setting.
+// Shows the selected option's description (if any) underneath.
 export default function OptionGroup({ label, options, value, onChange }) {
+  const description = options.find((option) => option.value === value)?.description
   return (
     <fieldset className="space-y-2">
-      <legend className="text-xs font-medium uppercase tracking-wider text-subtle">{label}</legend>
+      {label && <legend className="text-xs font-medium uppercase tracking-wider text-subtle">{label}</legend>}
       <div className="inline-flex flex-wrap gap-1 rounded-xl border border-border bg-bg p-1">
         {options.map((option) => {
           const selected = option.value === value
@@ -21,6 +23,7 @@ export default function OptionGroup({ label, options, value, onChange }) {
           )
         })}
       </div>
+      {description && <p className="text-xs text-subtle">{description}</p>}
     </fieldset>
   )
 }

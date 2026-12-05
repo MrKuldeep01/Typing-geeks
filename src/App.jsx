@@ -8,6 +8,12 @@ import { usePersistentState } from './hooks/usePersistentState.js'
 import { useTheme } from './hooks/useTheme.js'
 import { getPassage } from './lib/passageService.js'
 
+const FALLBACK_NOTICE =
+  'Our AI writer is not responding at the moment, so we have prepared a practice passage for you. Your speed and accuracy will be measured as usual.'
+
+const RATE_LIMIT_NOTICE =
+  'You have requested several passages in a short time, so we have prepared a practice passage for you. New AI passages will be available again in a minute.'
+
 const toTestConfig = ({ topic, mode, duration, words, difficulty }) => ({ topic, mode, duration, words, difficulty })
 
 export default function App() {
@@ -25,9 +31,10 @@ export default function App() {
     setLoadingTopic(config.topic)
     setNotice('')
 
-    const { text, createdAt, source: origin, error } = await getPassage(config)
+    const { text, createdAt, source: origin, error, rateLimited } = await getPassage(config)
     setPassage({ ...config, text, createdAt })
-    setNotice(origin === 'fallback' ? `AI is unavailable (${error}). Using a built-in passage instead.` : '')
+    if (origin === 'fallback') console.warn('AI passage failed, using built-in text:', error)
+    setNotice(origin !== 'fallback' ? '' : rateLimited ? RATE_LIMIT_NOTICE : FALLBACK_NOTICE)
     setLoadingTopic(null)
     setScreen('test')
   }
@@ -66,14 +73,17 @@ export default function App() {
     <div className="mx-auto flex min-h-screen max-w-5xl flex-col px-4 sm:px-6">
       <Header theme={settings.theme} onToggleTheme={toggleTheme} onNewTopic={screen === 'test' && passage ? openSetup : null} />
       {notice && (
-        <div className="mx-auto mb-4 flex w-full max-w-4xl items-center justify-between gap-4 rounded-lg border border-error/30 bg-error/10 px-4 py-2 text-sm">
+        <div className="mx-auto mb-4 flex w-full max-w-4xl items-center justify-between gap-4 rounded-lg border border-accent/30 bg-accent/10 px-4 py-2.5 text-sm">
           <span>{notice}</span>
           <button type="button" onClick={() => setNotice('')} className="text-subtle hover:text-fg" aria-label="Dismiss">
             ✕
           </button>
         </div>
       )}
-      <main className="flex-1 pt-6 pb-16 sm:pt-12">{renderScreen()}</main>
+      <main className="relative z-10 flex-1 pt-6 pb-16 sm:pt-12">{renderScreen()}</main>
+      <footer className="pointer-events-none fixed inset-x-0 bottom-3 z-0 text-center text-xs text-muted">
+        TypeGeek · Practice • Improve • Type Smarter
+      </footer>
     </div>
   )
 }

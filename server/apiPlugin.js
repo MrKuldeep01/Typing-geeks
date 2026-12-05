@@ -1,4 +1,5 @@
 import { generatePassage, HttpError } from './generatePassage.js'
+import { clientIp, createRateLimiter } from './rateLimit.js'
 
 // Serves POST /api/generate from the Vite dev/preview server so the API key never reaches the browser.
 
@@ -18,9 +19,17 @@ function sendJson(res, status, payload) {
   res.end(JSON.stringify(payload))
 }
 
-function createHandler(options) {
+function isAllowed(limiter, req, res) {
+  if (!limiter) return true
+  const { success, reset } = limiter(clientIp(req))
+  if (!success) res.setHeader('retry-after', String(Math.max(1, Math.ceil((reset - Date.now()) / 1000))))
+  return success
+}
+
+export function createHandler(options, limiter = null) {
   return async (req, res) => {
     if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' })
+    if (!isAllowed(limiter, req, res)) return sendJson(res, 429, { error: 'Too many requests' })
     try {
       const text = await generatePassage(await readJson(req), options)
       sendJson(res, 200, { text })
@@ -30,10 +39,11 @@ function createHandler(options) {
   }
 }
 
-export function apiPlugin(options) {
+export function apiPlugin({ rateLimit, ...options }) {
+  const handler = createHandler(options, createRateLimiter(rateLimit))
   // Must not return anything: Vite treats a returned function as a post-middleware hook.
   const mount = (server) => {
-    server.middlewares.use('/api/generate', createHandler(options))
+    server.middlewares.use('/api/generate', handler)
   }
   return { name: 'typeflow-api', configureServer: mount, configurePreviewServer: mount }
 }
